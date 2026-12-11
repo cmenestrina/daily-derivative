@@ -168,6 +168,9 @@ details.decode div { padding: 0 0 12px; }
 .choice.wrong .L { background: var(--bad); border-color: var(--bad); color: var(--paper); }
 .choice:disabled { cursor: default; }
 .choice .body { flex: 1; min-width: 0; }
+.choices.gchoices { grid-template-columns: 1fr 1fr; }
+.choice .body svg { width: 100%; max-width: 300px; height: auto; display: block; }
+@media (max-width: 520px) { .choices.gchoices { grid-template-columns: 1fr; } }
 
 .field { margin: 16px 0; }
 .field label { display: block; font-weight: 700; margin-bottom: 6px; }
@@ -1920,6 +1923,681 @@ const U4 = [
 ];
 
 /* ============================================================
+   UNIT 5 TEST SPRINT: two matched practice tests (A and B)
+   Every item mirrors one line of the Unit 5 study sheet,
+   then Extras 1–5 cover Unit 5 skills not on the sheet.
+   ============================================================ */
+const g5 = (curves, o) => Object.assign({ asym: [], open: [], closed: [], curves: curves.map(([a, b, f]) => ({ a, b, f })) }, o);
+const choiceGraph = (f, o) => graphSVG(g5([[o.xmin, o.xmax, f]], o));
+const semi = (c, r, s) => x => s * Math.sqrt(Math.max(0, r * r - (x - c) * (x - c)));
+
+/* MC 2: graphs of f' */
+const GRAPH_5A2 = g5([[-3, 3, x => -((x + 1) ** 2) * (x - 2) / 4]], { xmin: -3, xmax: 3, ymin: -4, ymax: 5, ylab: "f′(x)", caption: "Graph of f′, the derivative of f, for −3 ≤ x ≤ 3", closed: [[-3, 5], [3, -4]] });
+const GRAPH_5B2 = g5([[-3, 3, x => ((x - 1) ** 2) * (x + 2) / 4]], { xmin: -3, xmax: 3, ymin: -4, ymax: 5, ylab: "f′(x)", caption: "Graph of f′, the derivative of f, for −3 ≤ x ≤ 3", closed: [[-3, -4], [3, 5]] });
+
+/* MC 3: graph of h, and four candidate graphs */
+const W3A = { xmin: -3, xmax: 3, ymin: -3, ymax: 3 };
+const W3B = { xmin: -2, xmax: 4, ymin: -3, ymax: 3 };
+const GRAPH_5A3 = g5([[-3, 3, x => (x ** 3 - 3 * x) / 2]], Object.assign({ ylab: 'h(x)', caption: 'Graph of h' }, W3A));
+const GRAPH_5B3 = g5([[-2, 4, x => (-(x ** 3) + 3 * x * x) / 2]], Object.assign({ ylab: 'h(x)', caption: 'Graph of h' }, W3B));
+
+/* FRQ 8: tables and candidate graphs */
+const W8A = { xmin: -2, xmax: 6, ymin: -3, ymax: 5 };
+const W8B = { xmin: -3, xmax: 5, ymin: -3, ymax: 5 };
+const POS = '\\(+\\)', NEG = '\\(-\\)';
+const TABLE_5A8 = vtable([
+  ['\\(x\\)', ['\\(x<0\\)', '\\(0\\)', '\\(0<x<2\\)', '\\(2\\)', '\\(2<x<4\\)', '\\(4\\)', '\\(x>4\\)']],
+  ['\\(g(x)\\)', ['', '\\(3\\)', '', '\\(1\\)', '', '\\(-1\\)', '']],
+  ["\\(g'(x)\\)", [POS, '\\(0\\)', NEG, NEG, NEG, '\\(0\\)', POS]],
+  ["\\(g''(x)\\)", [NEG, NEG, NEG, '\\(0\\)', POS, POS, POS]]
+]);
+const TABLE_5B8 = vtable([
+  ['\\(x\\)', ['\\(x<-1\\)', '\\(-1\\)', '\\(-1<x<1\\)', '\\(1\\)', '\\(1<x<3\\)', '\\(3\\)', '\\(x>3\\)']],
+  ['\\(g(x)\\)', ['', '\\(0\\)', '', '\\(2\\)', '', '\\(4\\)', '']],
+  ["\\(g'(x)\\)", [NEG, '\\(0\\)', POS, POS, POS, '\\(0\\)', NEG]],
+  ["\\(g''(x)\\)", [POS, POS, POS, '\\(0\\)', NEG, NEG, NEG]]
+]);
+
+/* FRQ 9: graphs of f' made of a line segment and a semicircle */
+const GRAPH_5A9 = g5([[-4, 0, semi(-2, 2, -1)], [0, 4, x => x / 2]], { xmin: -4, xmax: 4, ymin: -3, ymax: 3, ylab: "f′(x)", caption: "Graph of f′ on −4 ≤ x ≤ 4: a semicircle and a line segment", closed: [[-4, 0], [0, 0], [4, 2]] });
+const GRAPH_5B9 = g5([[-3, 0, x => x], [0, 6, semi(3, 3, 1)]], { xmin: -3, xmax: 6, ymin: -3, ymax: 3, ylab: "f′(x)", caption: "Graph of f′ on −3 ≤ x ≤ 6: a line segment and a semicircle", closed: [[-3, -3], [0, 0], [6, 0]] });
+const STEM_5A9 = T`<p>The function \(f\) is defined on the closed interval \(-4 \le x \le 4\). The graph of its derivative \(f'\) is shown: a semicircle of radius 2 centered at \((-2, 0)\) for \(-4 \le x \le 0\), and a line segment from \((0, 0)\) to \((4, 2)\). The points \((-2, 3)\) and \((0, 3 - \pi)\) are on the graph of \(f\).</p>`;
+const STEM_5B9 = T`<p>The function \(f\) is defined on the closed interval \(-3 \le x \le 6\). The graph of its derivative \(f'\) is shown: a line segment from \((-3, -3)\) to \((0, 0)\), and a semicircle of radius 3 centered at \((3, 0)\) for \(0 \le x \le 6\). The points \((-2, 3)\) and \((0, 1)\) are on the graph of \(f\).</p>`;
+
+/* Extra 3: graphs of f'' (straight segments) */
+const GRAPH_5AX3 = graphOf([[-4, -2], [-2, 2], [0, 0], [2, 2], [4, -2]], { xmin: -4, xmax: 4, ymin: -3, ymax: 3, ylab: "f″(x)", caption: "Graph of f″, the second derivative of f (straight segments)" });
+const GRAPH_5BX3 = graphOf([[-4, 1], [-2, -1], [0, -1], [2, 1], [3, 0], [4, 1]], { xmin: -4, xmax: 4, ymin: -3, ymax: 3, ylab: "f″(x)", caption: "Graph of f″, the second derivative of f (straight segments)" });
+
+const STEM_5A7 = T`<p>Let \(f\) be a function defined for all real numbers, with derivative \(f'(x) = \dfrac{x+1}{x^2+3}\).</p>`;
+const STEM_5B7 = T`<p>Let \(f\) be a function defined for all real numbers, with derivative \(f'(x) = \dfrac{x-2}{x^2+5}\).</p>`;
+
+const U5 = [
+/* ===================== PRACTICE TEST A ===================== */
+{ id: 'u5A-mc1', set: 'A', code: 'MC 1', twin: 'u5B-mc1', match: 'Test MC #1', topic: 'Does Rolle’s Theorem apply?', short: 'Rolle’s Theorem', calc: true,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = x^{2/3} - 1\). Which statement about Rolle’s Theorem on the interval \([-1, 1]\) is true?</p>`,
+  decode: T`Rolle’s Theorem has <b>three</b> hypotheses, and all three must be checked: (1) \(f\) is continuous on the closed interval \([a, b]\); (2) \(f\) is differentiable on the open interval \((a, b)\); (3) \(f(a) = f(b)\). If any one fails, Rolle’s Theorem doesn’t apply. Equal endpoint values alone are not enough.`,
+  choices: [
+    T`Rolle’s Theorem applies, and the value guaranteed is \(c = 0\).`,
+    T`Rolle’s Theorem does not apply, because \(f\) is not continuous on \([-1, 1]\).`,
+    T`Rolle’s Theorem does not apply, because \(f\) is not differentiable at \(x = 0\).`,
+    T`Rolle’s Theorem does not apply, because \(f(-1) \ne f(1)\).`
+  ],
+  ans: 2, ansTex: T`Does not apply: \(f'(x) = \dfrac{2}{3\sqrt[3]{x}}\) is undefined at \(x = 0\)`,
+  steps: [
+    T`<b>Endpoints:</b> \(f(-1) = (-1)^{2/3} - 1 = 1 - 1 = 0\) and \(f(1) = 1 - 1 = 0\). Equal, so that hypothesis holds.`,
+    T`<b>Continuity:</b> \(x^{2/3} = \big(\sqrt[3]{x}\big)^2\) is defined and continuous for every real \(x\), so \(f\) is continuous on \([-1, 1]\).`,
+    T`<b>Differentiability:</b> \(f'(x) = \dfrac{2}{3}x^{-1/3} = \dfrac{2}{3\sqrt[3]{x}}\), which is undefined at \(x = 0\). The graph has a cusp there.`,
+    T`\(x = 0\) is inside \((-1, 1)\), so \(f\) is not differentiable on the open interval. Rolle’s Theorem does not apply. <b>Answer: C</b>`
+  ],
+  trap: T`Choice A is the tempting one: the endpoints match, and the lowest point really is at \(x = 0\). But \(f'(0)\) doesn’t exist, so there is no \(c\) with \(f'(c) = 0\). Checking \(f(a) = f(b)\) without checking differentiability is the most common Rolle’s mistake.`
+},
+{ id: 'u5A-mc2', set: 'A', code: 'MC 2', twin: 'u5B-mc2', match: 'Test MC #2', topic: 'Increasing and concave down from a graph of f′', short: 'Inc. + concave down from f′', calc: true,
+  type: 'mc', graph: GRAPH_5A2,
+  prompt: T`<p>The graph of \(f'\), the derivative of \(f\), is shown for \(-3 \le x \le 3\). On which of the following intervals is \(f\) both increasing <b>and</b> concave down?</p>`,
+  decode: T`You are looking at \(f'\), not \(f\). Read it in two ways. <b>Increasing</b> \(f\): where \(f'\) is <b>above</b> the \(x\)-axis. <b>Concave down</b> \(f\): where \(f'\) is <b>going down</b> (decreasing), because then \(f'' < 0\). You need the places where both are true at once.`,
+  choices: [T`\((1, 3)\)`, T`\((-1, 1)\)`, T`\((-3, -1)\) and \((1, 2)\)`, T`\((-3, 2)\)`],
+  ans: 2, ansTex: T`\((-3, -1)\) and \((1, 2)\)`,
+  steps: [
+    T`<b>\(f\) increasing</b> where \(f' > 0\): the graph is above the axis on \((-3, -1)\) and \((-1, 2)\). It only touches the axis at \(x = -1\), and crosses below at \(x = 2\).`,
+    T`<b>\(f\) concave down</b> where \(f'\) is decreasing: \(f'\) falls on \((-3, -1)\), rises on \((-1, 1)\), and falls again on \((1, 3)\).`,
+    T`Both at once: \((-3, -1)\), and \((1, 3)\) cut off at \(x = 2\), which gives \((1, 2)\).`,
+    T`<b>Answer: C</b>`
+  ],
+  trap: T`Choice A is only “concave down” (it includes \(2 < x < 3\), where \(f' < 0\)). Choice B is where \(f'\) is increasing, which means concave <b>up</b>. Choice D is only “increasing.” On a graph of \(f'\), never read the shape as if it were \(f\).`
+},
+{ id: 'u5A-mc3', set: 'A', code: 'MC 3', twin: 'u5B-mc3', match: 'Test MC #3', topic: 'Matching the graph of h with the graph of h′', short: 'Which graph is h′?', calc: true,
+  type: 'mc', graph: GRAPH_5A3, graphChoices: true,
+  prompt: T`<p>The graph of the function \(h\) is shown. Which of the following could be the graph of \(h'\)?</p>`,
+  decode: T`Turn the graph of \(h\) into a sign chart for \(h'\). Where \(h\) has a peak or valley (horizontal tangent), \(h' = 0\): the graph of \(h'\) crosses the \(x\)-axis there. Where \(h\) goes up, \(h'\) is above the axis; where \(h\) goes down, \(h'\) is below. The zeros of \(h\) itself don’t matter.`,
+  choices: [
+    choiceGraph(x => -1.5 * (x * x - 1), Object.assign({ caption: 'Choice A' }, W3A)),
+    choiceGraph(x => 3 * x, Object.assign({ caption: 'Choice B' }, W3A)),
+    choiceGraph(x => 1.5 * (x * x - 1), Object.assign({ caption: 'Choice C' }, W3A)),
+    choiceGraph(x => x * x - 3, Object.assign({ caption: 'Choice D' }, W3A))
+  ],
+  ans: 2, ansTex: T`Choice C: an upward parabola crossing the axis at \(x = -1\) and \(x = 1\)`,
+  steps: [
+    T`\(h\) has a peak at \(x = -1\) and a valley at \(x = 1\), so \(h'(-1) = 0\) and \(h'(1) = 0\).`,
+    T`\(h\) is increasing for \(x < -1\) and \(x > 1\), so \(h' > 0\) there. It is decreasing for \(-1 < x < 1\), so \(h' < 0\) there.`,
+    T`Sign chart for \(h'\): \(+\), \(-\), \(+\), with zeros at \(\pm 1\). Only Choice C matches. <b>Answer: C</b>`
+  ],
+  trap: T`Choice D crosses the axis where \(h\) itself is zero (\(x = 0\) and \(\pm\sqrt3\)): that confuses “\(h = 0\)” with “\(h' = 0\).” Choice A has every sign flipped, and Choice B is the graph of \(h''\) (it is 0 where \(h\) changes concavity).`
+},
+{ id: 'u5A-mc4', set: 'A', code: 'MC 4', twin: 'u5B-mc4', match: 'Test MC #4', topic: 'Where a polynomial is increasing', short: 'Where f is increasing', calc: false,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = 3x^5 - 5x^3\). For what values of \(x\) is \(f\) increasing?</p>`,
+  decode: T`\(f\) increases where \(f'(x) > 0\). Find \(f'\), <b>factor it completely</b>, and make a sign chart. Watch for squared factors: a factor like \(x^2\) is zero but does <b>not</b> change sign.`,
+  choices: [T`\(-1 < x < 1\)`, T`\(x < -1\) or \(x > 1\)`, T`\(-1 < x < 0\) or \(x > 1\)`, T`\(x > 1\) only`],
+  ans: 1, ansTex: T`\(x < -1\) or \(x > 1\)`,
+  steps: [
+    T`\(f'(x) = 15x^4 - 15x^2 = 15x^2(x^2 - 1) = 15x^2(x - 1)(x + 1)\)`,
+    T`Zeros: \(x = -1, 0, 1\). Test a value in each interval:${vtable([['\\(x\\)', ['\\(x<-1\\)', '\\(-1<x<0\\)', '\\(0<x<1\\)', '\\(x>1\\)']], ["\\(f'(x)\\)", ['\\(+\\)', '\\(-\\)', '\\(-\\)', '\\(+\\)']]])}`,
+    T`\(15x^2 \ge 0\) everywhere, so the sign at \(x = 0\) doesn’t change: \(f'\) is negative on both sides of 0.`,
+    T`\(f' > 0\) for \(x < -1\) and for \(x > 1\). <b>Answer: B</b>`
+  ],
+  trap: T`Choice C assumes the sign flips at every zero, including \(x = 0\). The factor \(x^2\) is never negative, so it can’t flip the sign. Test every interval instead of alternating \(+, -, +, -\).`
+},
+{ id: 'u5A-mc5', set: 'A', code: 'MC 5', twin: 'u5B-mc5', match: 'Test MC #5', topic: 'Implicit curve: max, min, inflection, or neither', short: 'Implicit: max or min?', calc: false,
+  type: 'mc',
+  prompt: T`<p>The point \((-1, 2)\) lies on the curve \(x^2 + xy + y^2 = 3\). At this point, which of the following describes the curve?</p>`,
+  decode: T`This is the <b>Second Derivative Test</b> with implicit differentiation. Step 1: find \(\frac{dy}{dx}\) and check that it equals 0 at the point (a horizontal tangent). Step 2: find \(\frac{d^2y}{dx^2}\) at the point. Negative means concave down, a <b>maximum</b>. Positive means concave up, a <b>minimum</b>.`,
+  choices: [T`A relative minimum`, T`A relative maximum`, T`A point of inflection`, T`Neither a relative extremum nor a point of inflection`],
+  ans: 1, ansTex: T`\(\frac{dy}{dx} = 0\) and \(\frac{d^2y}{dx^2} = -\frac{2}{3} < 0\): relative maximum`,
+  steps: [
+    T`Differentiate: \(2x + \big(y + x\frac{dy}{dx}\big) + 2y\frac{dy}{dx} = 0\), so \(\dfrac{dy}{dx} = -\dfrac{2x + y}{x + 2y}\).`,
+    T`At \((-1, 2)\): \(\dfrac{dy}{dx} = -\dfrac{-2 + 2}{-1 + 4} = 0\). Horizontal tangent, so it could be a max or min.`,
+    T`Differentiate \(2x + y + x y' + 2y y' = 0\) again: \(2 + y' + y' + x y'' + 2(y')^2 + 2y y'' = 0\).`,
+    T`Plug in \(y' = 0\), \(x = -1\), \(y = 2\): \(2 + (-1 + 4)y'' = 0\), so \(y'' = -\dfrac{2}{3}\).`,
+    T`\(\frac{dy}{dx} = 0\) and \(\frac{d^2y}{dx^2} < 0\): concave down at a horizontal tangent, so a <b>relative maximum</b>. <b>Answer: B</b>`
+  ],
+  trap: T`Plugging \(y' = 0\) in <b>before</b> differentiating the second time loses terms. Differentiate first, then substitute. Choice C confuses “\(\frac{dy}{dx} = 0\)” with an inflection point, which needs a <b>change in concavity</b>.`
+},
+{ id: 'u5A-mc6', set: 'A', code: 'MC 6', twin: 'u5B-mc6', match: 'Test MC #6', topic: 'Absolute maximum on a closed interval', short: 'Absolute max (Candidates Test)', calc: false,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = x^3 - 3x^2 - 9x + 2\). At what value of \(x\) does \(f\) attain its absolute maximum on the closed interval \(-2 \le x \le 6\)?</p>`,
+  decode: T`On a closed interval, use the <b>Candidates Test</b>: list the critical points inside the interval <b>and</b> both endpoints, plug every one into \(f\) (not \(f'\)), and pick the largest output.`,
+  choices: [T`\(x = -2\)`, T`\(x = -1\)`, T`\(x = 3\)`, T`\(x = 6\)`],
+  ans: 3, ansTex: T`\(x = 6\), where \(f(6) = 56\)`,
+  steps: [
+    T`\(f'(x) = 3x^2 - 6x - 9 = 3(x - 3)(x + 1)\). Critical points: \(x = -1\) and \(x = 3\), both inside \([-2, 6]\).`,
+    T`Candidates table:${vtable([['\\(x\\)', ['\\(-2\\)', '\\(-1\\)', '\\(3\\)', '\\(6\\)']], ['\\(f(x)\\)', ['\\(0\\)', '\\(7\\)', '\\(-25\\)', '\\(56\\)']]], 3)}`,
+    T`The largest value is \(56\), at the endpoint \(x = 6\). <b>Answer: D</b>`
+  ],
+  trap: T`Choice B is the <b>relative</b> maximum. A relative max is only the highest point nearby; the absolute max can be at an endpoint. Always check the endpoints.`
+},
+{ id: 'u5A-7a', set: 'A', code: 'FRQ 7a', twin: 'u5B-7a', match: 'Test FRQ 7', topic: 'Relative extrema of f from a rational f′, with justification', short: 'Extrema of f (justify)', calc: false,
+  type: 'mc',
+  prompt: T`${STEM_5A7}<p>Find all values of \(x\) at which \(f\) has a relative maximum or a relative minimum. Which answer has the correct conclusion <b>and</b> a justification that earns full credit?</p>`,
+  decode: T`Critical points of \(f\) are where \(f'(x) = 0\) or is undefined. The denominator \(x^2 + 3\) is never 0, so only the numerator matters. Then use the <b>First Derivative Test</b>: what does \(f'\) do on each side? A full-credit justification names \(f'\) and says how its <b>sign changes</b>.`,
+  choices: [
+    T`\(f\) has a relative minimum at \(x = -1\) because \(f'(-1) = 0\).`,
+    T`\(f\) has a relative maximum at \(x = -1\) because \(f'\) changes from positive to negative there.`,
+    T`\(f\) has a relative minimum at \(x = -1\) because \(f'\) changes from negative to positive there.`,
+    T`\(f\) has a relative minimum at \(x = -3\) because \(f'\) has its minimum value there.`
+  ],
+  ans: 2, ansTex: T`Relative minimum at \(x = -1\); \(f'\) changes from negative to positive`,
+  steps: [
+    T`\(f'(x) = 0\) when \(x + 1 = 0\), so \(x = -1\). (\(x^2 + 3 > 0\), so \(f'\) is never undefined.)`,
+    T`The sign of \(f'\) is the sign of \(x + 1\): \(f'(-2) = -\frac{1}{7} < 0\) and \(f'(0) = \frac{1}{3} > 0\).`,
+    T`\(f'\) changes from negative to positive at \(x = -1\), so \(f\) has a relative minimum there. There is no relative maximum.`,
+    T`<b>Write it like this:</b> “\(f\) has a relative minimum at \(x = -1\) because \(f'(x)\) changes from negative to positive at \(x = -1\).” Name the function: write \(f'(x)\), never “it.”`
+  ],
+  trap: T`Choice A earns the answer point but not the justification point: \(f'(-1) = 0\) only says it <i>might</i> be an extremum. Choice D mixes up the two functions: the lowest point of \(f'\) is where \(f\)’s slope is smallest, which is about concavity, not about extrema of \(f\).`
+},
+{ id: 'u5A-7b', set: 'A', code: 'FRQ 7b', twin: 'u5B-7b', match: 'Test FRQ 7', topic: 'Minimum value of the slope f′', short: 'Minimum value of f′', calc: false,
+  type: 'num', answer: -1 / 6, label: T`Minimum value of \(f'(x)\):`,
+  help: 'Enter the y-value (the slope itself), not the x-value. A fraction like -1/6 is fine.',
+  prompt: T`${STEM_5A7}<p>Find the minimum value of \(f'(x)\), the slope of \(f\).</p>`,
+  decode: T`Now \(f'\) is the function you’re optimizing. To find where \(f'\) is smallest, take <b>its</b> derivative, \(f''\), using the Quotient Rule, and set \(f''(x) = 0\). Then plug those \(x\)-values back into \(f'\) and compare. The answer is a \(y\)-value: the slope itself.`,
+  ansTex: T`\(f'(-3) = -\dfrac{1}{6}\)`,
+  steps: [
+    T`Quotient Rule: \(f''(x) = \dfrac{(1)(x^2 + 3) - (x + 1)(2x)}{(x^2 + 3)^2} = \dfrac{-x^2 - 2x + 3}{(x^2 + 3)^2} = \dfrac{-(x + 3)(x - 1)}{(x^2 + 3)^2}\)`,
+    T`\(f''(x) = 0\) at \(x = -3\) and \(x = 1\).`,
+    T`Sign of \(f''\): negative for \(x < -3\), positive on \(-3 < x < 1\), negative for \(x > 1\). So \(f'\) decreases, then increases, then decreases: \(f'\) has a relative minimum at \(x = -3\).`,
+    T`\(f'(-3) = \dfrac{-3 + 1}{9 + 3} = -\dfrac{2}{12} = -\dfrac{1}{6}\). Since \(f'(x) \to 0\) as \(x \to \pm\infty\), and \(f'(1) = \frac{1}{2}\), nothing is lower.`,
+    T`<b>Minimum value of \(f'\): \(-\frac{1}{6}\)</b> (at \(x = -3\)).`
+  ],
+  trap: T`Answering \(x = -3\) gives the <i>location</i>, not the <i>value</i>. The question asks for the minimum value of the slope, which is \(f'(-3)\). Also: in the Quotient Rule, subtract in the right order: “low d-high minus high d-low.”`
+},
+{ id: 'u5A-7c', set: 'A', code: 'FRQ 7c', twin: 'u5B-7c', match: 'Test FRQ 7', topic: 'Where f is concave up, for x > 0', short: 'Concave up for x > 0', calc: false,
+  type: 'mc',
+  prompt: T`${STEM_5A7}<p>On what interval(s) with \(x > 0\) is the graph of \(f\) concave up?</p>`,
+  decode: T`\(f\) is concave up where \(f''(x) > 0\), which is the same as where \(f'\) is <b>increasing</b>. You found \(f''\) in part (b): use its sign chart, but only keep the part where \(x > 0\).`,
+  choices: [T`\(x > 0\)`, T`\(0 < x < 1\)`, T`\(x > 1\)`, T`The graph of \(f\) is never concave up for \(x > 0\).`],
+  ans: 1, ansTex: T`\(0 < x < 1\), because \(f''(x) > 0\) there`,
+  steps: [
+    T`From part (b): \(f''(x) = \dfrac{-(x + 3)(x - 1)}{(x^2 + 3)^2}\).`,
+    T`For \(x > 0\), the factor \(x + 3\) is positive and the denominator is positive, so the sign of \(f''\) is the sign of \(-(x - 1)\).`,
+    T`\(f''(x) > 0\) when \(0 < x < 1\), and \(f''(x) < 0\) when \(x > 1\).`,
+    T`<b>Write it like this:</b> “The graph of \(f\) is concave up on \(0 < x < 1\) because \(f''(x) > 0\) there.” <b>Answer: B</b>`
+  ],
+  trap: T`Choice A is where \(f'(x) > 0\), which means \(f\) is <b>increasing</b>, not concave up. Concavity always comes from \(f''\) (or from whether \(f'\) is increasing).`
+},
+{ id: 'u5A-8', set: 'A', code: 'FRQ 8', twin: 'u5B-8', match: 'Test FRQ 8', topic: 'Sketching g from a table of g, g′ and g″', short: 'Graph from a sign table', calc: false,
+  type: 'mc', graphChoices: true,
+  prompt: T`<p>The function \(g\) is twice differentiable for all real numbers. The table shows values of \(g\) and the signs of \(g'\) and \(g''\).</p>${TABLE_5A8}<p>On the test you’ll sketch this yourself. <b>Sketch it on paper first</b>, then choose the graph that could be the graph of \(g\).</p>`,
+  decode: T`Read the table one column at a time. \(g'\) tells you <b>up or down</b> (positive = rising, 0 = flat tangent). \(g''\) tells you the <b>bend</b> (positive = concave up, a cup; negative = concave down, a cap). Plot the three given points first, then connect them with the right direction and bend.`,
+  choices: [
+    choiceGraph(x => 1 - 1.125 * (x - 2) + (x - 2) ** 3 / 32, Object.assign({ caption: 'Choice A' }, W8A)),
+    choiceGraph(x => (x ** 3 - 6 * x * x) / 8 + 3, Object.assign({ caption: 'Choice B' }, W8A)),
+    choiceGraph(x => 3 * x * (x - 4) / 8, Object.assign({ caption: 'Choice C' }, W8A)),
+    choiceGraph(x => 3 - x * x / 2, Object.assign({ caption: 'Choice D' }, W8A))
+  ],
+  ans: 1, ansTex: T`Choice B: peak at \((0, 3)\), inflection at \((2, 1)\), valley at \((4, -1)\)`,
+  steps: [
+    T`Plot the points \((0, 3)\), \((2, 1)\) and \((4, -1)\).`,
+    T`\(g' = 0\) at \(x = 0\) with \(g'\) going from \(+\) to \(-\): a <b>peak</b> (relative max) at \((0, 3)\). \(g' = 0\) at \(x = 4\) going \(-\) to \(+\): a <b>valley</b> (relative min) at \((4, -1)\).`,
+    T`\(g''\) is negative for \(x < 2\) (cap shape) and positive for \(x > 2\) (cup shape), so \((2, 1)\) is a <b>point of inflection</b>, where the graph is falling most steeply.`,
+    T`Only Choice B has a flat peak at \(x = 0\), a flat valley at \(x = 4\), and the bend switching at \(x = 2\). <b>Answer: B</b>`,
+    T`<b>On the test:</b> label the three points, draw a flat tangent at \(x = 0\) and \(x = 4\), and make the bend change visibly at \(x = 2\).`
+  ],
+  trap: T`Choice A goes through all three points with the right bends, but it isn’t flat at \(x = 0\) or \(x = 4\): it misses \(g'(0) = 0\) and \(g'(4) = 0\). Choice C is the graph of \(g'\), not \(g\). Choice D matches the first two points but never bends upward.`
+},
+{ id: 'u5A-9a', set: 'A', code: 'FRQ 9a', twin: 'u5B-9a', match: 'Test FRQ 9', topic: 'Where f is increasing, from a graph of f′', short: 'Increasing from f′', calc: true,
+  type: 'mc', graph: GRAPH_5A9,
+  prompt: T`${STEM_5A9}<p>On what interval(s) is \(f\) increasing?</p>`,
+  decode: T`The graph is \(f'\). \(f\) is increasing where \(f'\) is <b>positive</b> (above the \(x\)-axis). Ignore whether the graph of \(f'\) is rising or falling: that’s a concavity question.`,
+  choices: [T`\(-2 \le x \le 4\)`, T`\(0 \le x \le 4\)`, T`\(-4 \le x \le -2\)`, T`\(-4 \le x \le 0\)`],
+  ans: 1, ansTex: T`\(0 \le x \le 4\), because \(f'(x) > 0\) on \(0 < x < 4\)`,
+  steps: [
+    T`\(f'(x) < 0\) on \(-4 < x < 0\) (the semicircle is below the axis).`,
+    T`\(f'(x) > 0\) on \(0 < x \le 4\) (the segment is above the axis).`,
+    T`<b>Write it like this:</b> “\(f\) is increasing on \(0 \le x \le 4\) because \(f'(x) > 0\) for \(0 < x < 4\).” <b>Answer: B</b>`
+  ],
+  trap: T`Choice A is where the graph of \(f'\) is going <b>up</b>, which tells you \(f'\) is increasing, so \(f\) is concave up. The sign of \(f'\) decides increasing/decreasing for \(f\).`
+},
+{ id: 'u5A-9b', set: 'A', code: 'FRQ 9b', twin: 'u5B-9b', match: 'Test FRQ 9', topic: 'Relative minimum from a graph of f′, with justification', short: 'Relative min (justify)', calc: true,
+  type: 'mc', graph: GRAPH_5A9,
+  prompt: T`${STEM_5A9}<p>Find the \(x\)-value(s), if any, at which \(f\) has a relative minimum. Which answer is correct and fully justified?</p>`,
+  decode: T`A relative minimum of \(f\) is where \(f'\) <b>changes sign from negative to positive</b> (the graph of \(f'\) crosses the axis going upward). The lowest point of the graph of \(f'\) is something else entirely.`,
+  choices: [
+    T`\(x = -2\), because \(f'\) has its minimum there`,
+    T`\(x = 0\), because \(f'(0) = 0\)`,
+    T`\(x = 0\), because \(f'\) changes from negative to positive at \(x = 0\)`,
+    T`\(x = -4\) and \(x = 0\), because \(f'(x) = 0\) at both`
+  ],
+  ans: 2, ansTex: T`\(x = 0\): \(f'\) changes from negative to positive`,
+  steps: [
+    T`\(f'(x) = 0\) at \(x = -4\) and \(x = 0\).`,
+    T`At \(x = 0\): \(f' < 0\) just to the left (semicircle below the axis) and \(f' > 0\) just to the right. Negative to positive means a relative minimum.`,
+    T`\(x = -4\) is an endpoint, and \(f\) decreases immediately to its right, so it is not a relative minimum.`,
+    T`<b>Write it like this:</b> “\(f\) has a relative minimum at \(x = 0\) because \(f'(x)\) changes from negative to positive at \(x = 0\).” <b>Answer: C</b>`
+  ],
+  trap: T`Choice A reads the graph of \(f'\) as if it were \(f\). Choice B gives the right \(x\) but loses the justification point: \(f'(0) = 0\) alone doesn’t prove a minimum. You must say the <b>sign change</b> of \(f'\).`
+},
+{ id: 'u5A-9c', set: 'A', code: 'FRQ 9c', twin: 'u5B-9c', match: 'Test FRQ 9', topic: 'Where f is concave down, with justification', short: 'Concave down (justify)', calc: true,
+  type: 'mc', graph: GRAPH_5A9,
+  prompt: T`${STEM_5A9}<p>On what interval(s) is the graph of \(f\) concave down? Which answer is correct and fully justified?</p>`,
+  decode: T`Concave down means \(f'' < 0\), which means \(f'\) is <b>decreasing</b>: on the graph of \(f'\), look for where it goes <b>downhill</b> from left to right. Being below the axis is not the same thing.`,
+  choices: [
+    T`\(-4 < x < 0\), because \(f'(x) < 0\) there`,
+    T`\(-4 < x < -2\), because \(f'\) is decreasing there`,
+    T`\(-2 < x < 4\), because \(f'\) is increasing there`,
+    T`\(-4 < x < -2\), because \(f'(x) < 0\) there`
+  ],
+  ans: 1, ansTex: T`\(-4 < x < -2\), because \(f'\) is decreasing there`,
+  steps: [
+    T`The semicircle goes down from \((-4, 0)\) to its lowest point \((-2, -2)\): \(f'\) is decreasing on \(-4 < x < -2\).`,
+    T`From \((-2, -2)\) up to \((0, 0)\), and along the segment to \((4, 2)\), the graph rises: \(f'\) is increasing on \(-2 < x < 4\).`,
+    T`<b>Write it like this:</b> “The graph of \(f\) is concave down on \(-4 < x < -2\) because \(f'\) is decreasing there.” <b>Answer: B</b>`
+  ],
+  trap: T`Choice D has the right interval with the wrong reason: \(f' < 0\) means \(f\) is decreasing, which says nothing about concavity. Choice C is concave <b>up</b>.`
+},
+{ id: 'u5A-9d', set: 'A', code: 'FRQ 9d', twin: 'u5B-9d', match: 'Test FRQ 9', topic: 'Points of inflection from a graph of f′', short: 'Inflection points from f′', calc: true,
+  type: 'set', answer: [-2], graph: GRAPH_5A9, label: T`\(x =\)`,
+  help: 'Enter every x-value, separated by commas. If there is more than one, list them all.',
+  prompt: T`${STEM_5A9}<p>Find the \(x\)-coordinate of each point of inflection of the graph of \(f\). Justify your answer.</p>`,
+  decode: T`A point of inflection is where the concavity of \(f\) <b>changes</b>. On a graph of \(f'\), that’s where \(f'\) switches between decreasing and increasing: a <b>peak or valley</b> of the graph of \(f'\). Where \(f'\) crosses the axis is an extremum of \(f\), not an inflection point.`,
+  ansTex: T`\(x = -2\) only`,
+  steps: [
+    T`\(f'\) decreases on \(-4 < x < -2\) and increases on \(-2 < x < 4\).`,
+    T`At \(x = -2\), \(f'\) changes from decreasing to increasing, so the concavity of \(f\) changes from down to up.`,
+    T`At \(x = 0\), \(f'\) is increasing on <b>both</b> sides (the semicircle rises to \((0, 0)\) and the segment keeps rising), so the concavity does not change there.`,
+    T`<b>Write it like this:</b> “The graph of \(f\) has a point of inflection at \(x = -2\) because \(f'\) changes from decreasing to increasing there.”`
+  ],
+  trap: T`\(x = 0\) is the trap: the graph of \(f'\) has a corner there and crosses the axis, but it keeps going <b>up</b> on both sides. A corner in \(f'\) means \(f''\) doesn’t exist, but that is not enough: the concavity must actually change.`
+},
+{ id: 'u5A-9e', set: 'A', code: 'FRQ 9e', twin: 'u5B-9e', match: 'Test FRQ 9', topic: 'Tangent line to f using the graph of f′', short: 'Tangent line from f′', calc: true,
+  type: 'line', lineF: x => 3 - 2 * (x + 2), label: T`Tangent line: \(y =\)`,
+  graph: GRAPH_5A9,
+  help: 'Any correct form works, e.g. y - 3 = -2(x + 2). No need to simplify.',
+  prompt: T`${STEM_5A9}<p>Write an equation for the line tangent to the graph of \(f\) at \(x = -2\).</p>`,
+  decode: T`A tangent line needs a <b>point</b> and a <b>slope</b>. The point comes from \(f\): you’re told \((-2, 3)\) is on \(f\). The slope is \(f'(-2)\), which you <b>read from the graph</b> of \(f'\) (the \(y\)-value of the graph at \(x = -2\)).`,
+  ansTex: T`\(y - 3 = -2(x + 2)\)`,
+  steps: [
+    T`<b>Point:</b> \(f(-2) = 3\).`,
+    T`<b>Slope:</b> \(f'(-2)\) is the bottom of the semicircle: \(f'(-2) = -2\) (the radius is 2).`,
+    T`\(y - 3 = -2(x + 2)\)`
+  ],
+  trap: T`The graph shows \(f'\), so its height is the <b>slope</b> of \(f\), not a point on \(f\). Using \(y = -2\) as the point, or using the slope of the semicircle at \(x=-2\) (which is 0), are the two usual mistakes.`
+},
+/* ---- Extra practice: Unit 5 skills not on the study sheet ---- */
+{ id: 'u5A-x1', set: 'A', code: 'Extra 1', twin: 'u5B-x1', match: 'Beyond the study sheet', topic: 'Mean Value Theorem: find c', short: 'MVT: find c', calc: true,
+  type: 'num', answer: Math.log((Math.E ** 2 - 1) / 2), tol: 0.0015, label: T`\(c =\)`,
+  help: 'Give 3 decimal places, or an exact expression like ln((e^2-1)/2).',
+  prompt: T`<p>Let \(f(x) = e^x\). Find the value of \(c\) in the interval \(0 < c < 2\) that satisfies the conclusion of the Mean Value Theorem for \(f\) on \([0, 2]\).</p>`,
+  decode: T`The Mean Value Theorem says some \(c\) has \(f'(c)\) = the <b>average rate of change</b> on the interval: \(f'(c) = \dfrac{f(2) - f(0)}{2 - 0}\). Find that slope, set \(f'(c)\) equal to it, and solve for \(c\).`,
+  ansTex: T`\(c = \ln\!\left(\dfrac{e^2 - 1}{2}\right) \approx 1.161\)`,
+  steps: [
+    T`\(f\) is continuous and differentiable everywhere, so the MVT applies.`,
+    T`Average rate of change: \(\dfrac{e^2 - e^0}{2 - 0} = \dfrac{e^2 - 1}{2} \approx 3.195\)`,
+    T`\(f'(c) = e^c\), so \(e^c = \dfrac{e^2 - 1}{2}\).`,
+    T`\(c = \ln\!\left(\dfrac{e^2 - 1}{2}\right) \approx 1.161\), which is in \((0, 2)\). ✓`
+  ],
+  trap: T`\(3.195\) is the slope, not \(c\). The answer must be an \(x\)-value inside the interval, so always check that \(c\) lands between the endpoints.`
+},
+{ id: 'u5A-x2', set: 'A', code: 'Extra 2', twin: 'u5B-x2', match: 'Beyond the study sheet', topic: 'Mean Value Theorem from a table, with justification', short: 'MVT from a table', calc: false,
+  type: 'mc',
+  prompt: T`<p>The function \(h\) is differentiable for all real numbers. Selected values of \(h\) are shown.</p>${vtable([['\\(x\\)', [1, 3, 6, 8]], ['\\(h(x)\\)', [5, 9, 3, 7]]])}<p>Must there be a value \(c\), with \(3 < c < 6\), for which \(h'(c) = -2\)? Which answer is correct and fully justified?</p>`,
+  decode: T`“Must there be a value where \(h'(c)\) equals a number” is a <b>Mean Value Theorem</b> question. Compute the average rate of change on the interval. If it equals the number, and \(h\) meets the hypotheses, the MVT guarantees \(c\). (The Intermediate Value Theorem is for values of \(h\), not \(h'\).)`,
+  choices: [
+    T`Yes. \(h\) is differentiable, so it is continuous on \([3, 6]\) and differentiable on \((3, 6)\). Since \(\frac{h(6) - h(3)}{6 - 3} = -2\), the Mean Value Theorem guarantees such a \(c\).`,
+    T`Yes, by the Intermediate Value Theorem, because \(h\) is continuous and \(-2\) is between \(h(3)\) and \(h(6)\).`,
+    T`No, because \(h(3) \ne h(6)\), so Rolle’s Theorem doesn’t apply.`,
+    T`No. The table doesn’t give any values of \(h'\), so nothing can be concluded.`
+  ],
+  ans: 0, ansTex: T`Yes, by the Mean Value Theorem: \(\frac{3 - 9}{6 - 3} = -2\)`,
+  steps: [
+    T`Average rate of change on \([3, 6]\): \(\dfrac{h(6) - h(3)}{6 - 3} = \dfrac{3 - 9}{3} = -2\).`,
+    T`Hypotheses: differentiable implies continuous, so \(h\) is continuous on \([3, 6]\) and differentiable on \((3, 6)\).`,
+    T`<b>Write it like this:</b> “Because \(h\) is differentiable, \(h\) is continuous on \([3, 6]\) and differentiable on \((3, 6)\). Since \(\frac{h(6)-h(3)}{6-3} = -2\), by the Mean Value Theorem there is a \(c\) in \((3, 6)\) with \(h'(c) = -2\).” <b>Answer: A</b>`
+  ],
+  trap: T`Choice B uses the wrong theorem (and \(-2\) isn’t between 9 and 3 anyway). On an FRQ, you must name the theorem <b>and</b> state the hypotheses (continuous and differentiable) to earn the point.`
+},
+{ id: 'u5A-x3', set: 'A', code: 'Extra 3', twin: 'u5B-x3', match: 'Beyond the study sheet', topic: 'Points of inflection from a graph of f″', short: 'Inflection from f″', calc: false,
+  type: 'set', answer: [-3, 3], graph: GRAPH_5AX3, label: T`\(x =\)`,
+  help: 'Enter every x-value, separated by commas.',
+  prompt: T`<p>The graph of \(f''\), the <b>second</b> derivative of a function \(f\), is shown for \(-4 \le x \le 4\). Find the \(x\)-coordinate of each point of inflection of the graph of \(f\).</p>`,
+  decode: T`This time the graph is \(f''\), so the rule changes. The concavity of \(f\) is the <b>sign</b> of \(f''\). An inflection point is where \(f''\) <b>changes sign</b>: where the graph crosses the \(x\)-axis (not where it just touches, and not where it peaks).`,
+  ansTex: T`\(x = -3\) and \(x = 3\)`,
+  steps: [
+    T`\(f''\) goes from \(-2\) to \(2\) between \(x = -4\) and \(x = -2\), crossing zero at \(x = -3\): sign changes from \(-\) to \(+\).`,
+    T`At \(x = 0\), \(f''\) touches 0 but is positive on both sides: no sign change, so <b>not</b> an inflection point.`,
+    T`Between \(x = 2\) and \(x = 4\), \(f''\) goes from \(2\) to \(-2\), crossing zero at \(x = 3\): sign changes from \(+\) to \(-\).`,
+    T`<b>Write it like this:</b> “The graph of \(f\) has points of inflection at \(x = -3\) and \(x = 3\) because \(f''\) changes sign there.”`
+  ],
+  trap: T`Watch which derivative you’re given. On a graph of \(f''\), peaks (\(x = \pm 2\)) don’t matter; sign changes do. And \(x = 0\) is a touch, not a cross.`
+},
+{ id: 'u5A-x4', set: 'A', code: 'Extra 4', twin: 'u5B-x4', match: 'Beyond the study sheet', topic: 'Absolute minimum value of a trig function', short: 'Absolute min value', calc: true,
+  type: 'num', answer: Math.PI / 3 - Math.sqrt(3), tol: 0.0015, label: 'Absolute minimum value:',
+  help: 'Give 3 decimal places, or an exact expression like pi/3 - sqrt(3).',
+  prompt: T`<p>Let \(f(x) = x - 2\sin x\). Find the absolute minimum <b>value</b> of \(f\) on the closed interval \(0 \le x \le \pi\).</p>`,
+  decode: T`Candidates Test again: critical points inside the interval, plus both endpoints. Plug them into \(f\). The question asks for the <b>value</b> (the \(y\)), not the location.`,
+  ansTex: T`\(f\!\left(\frac{\pi}{3}\right) = \dfrac{\pi}{3} - \sqrt{3} \approx -0.685\)`,
+  steps: [
+    T`\(f'(x) = 1 - 2\cos x = 0\) gives \(\cos x = \frac{1}{2}\), so \(x = \frac{\pi}{3}\) in \([0, \pi]\).`,
+    T`Candidates:${vtable([['\\(x\\)', ['\\(0\\)', '\\(\\frac{\\pi}{3}\\)', '\\(\\pi\\)']], ['\\(f(x)\\)', ['\\(0\\)', '\\(\\frac{\\pi}{3} - \\sqrt{3} \\approx -0.685\\)', '\\(\\pi \\approx 3.142\\)']]], 1)}`,
+    T`Smallest: \(\dfrac{\pi}{3} - \sqrt{3} \approx -0.685\).`
+  ],
+  trap: T`\(\sin\frac{\pi}{3} = \frac{\sqrt3}{2}\), so \(2\sin\frac{\pi}{3} = \sqrt3\). Calculator users: radian mode. Answering \(\frac{\pi}{3}\) gives where the minimum is, not what it is.`
+},
+{ id: 'u5A-x5', set: 'A', code: 'Extra 5', twin: 'u5B-x5', match: 'Beyond the study sheet', topic: 'Second Derivative Test', short: '2nd Derivative Test', calc: false,
+  type: 'mc',
+  prompt: T`<p>A function \(f\) is twice differentiable, with \(f'(2) = 0\) and \(f''(2) = -3\). Which of the following must be true?</p>`,
+  decode: T`<b>Second Derivative Test:</b> if \(f'(c) = 0\) (flat tangent) and \(f''(c) < 0\) (concave down, a cap), the point is a relative maximum. If \(f''(c) > 0\) (a cup), it’s a relative minimum. If \(f''(c) = 0\), the test tells you nothing.`,
+  choices: [T`\(f\) has a relative minimum at \(x = 2\).`, T`\(f\) has a relative maximum at \(x = 2\).`, T`The graph of \(f\) has a point of inflection at \(x = 2\).`, T`There is not enough information to decide.`],
+  ans: 1, ansTex: T`Relative maximum at \(x = 2\)`,
+  steps: [
+    T`\(f'(2) = 0\): horizontal tangent at \(x = 2\).`,
+    T`\(f''(2) < 0\): the graph is concave down there, shaped like a cap.`,
+    T`A flat point on a cap is a peak. <b>Answer: B</b>`,
+    T`<b>Write it like this:</b> “\(f\) has a relative maximum at \(x = 2\) because \(f'(2) = 0\) and \(f''(2) < 0\).”`
+  ],
+  trap: T`Choice A pairs “negative” with “minimum.” Picture it: negative \(f''\) is a frown, and the flat spot on a frown is the top.`
+},
+
+/* ===================== PRACTICE TEST B ===================== */
+{ id: 'u5B-mc1', set: 'B', code: 'MC 1', twin: 'u5A-mc1', match: 'Test MC #1', topic: 'Does Rolle’s Theorem apply?', short: 'Rolle’s Theorem', calc: true,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = \tan x\). Which statement about Rolle’s Theorem on the interval \([0, \pi]\) is true?</p>`,
+  decode: T`Check all three hypotheses: continuous on \([0, \pi]\), differentiable on \((0, \pi)\), and \(f(0) = f(\pi)\). Before trusting equal endpoints, ask whether the function is even <b>defined</b> everywhere in between.`,
+  choices: [
+    T`Rolle’s Theorem applies, so there is a \(c\) in \((0, \pi)\) with \(f'(c) = 0\).`,
+    T`Rolle’s Theorem does not apply, because \(f\) is not continuous on \([0, \pi]\).`,
+    T`Rolle’s Theorem does not apply, because \(f(0) \ne f(\pi)\).`,
+    T`Rolle’s Theorem applies, and the value guaranteed is \(c = \dfrac{\pi}{2}\).`
+  ],
+  ans: 1, ansTex: T`Does not apply: \(\tan x\) is undefined (vertical asymptote) at \(x = \frac{\pi}{2}\)`,
+  steps: [
+    T`<b>Endpoints:</b> \(\tan 0 = 0\) and \(\tan\pi = 0\). Equal.`,
+    T`<b>Continuity:</b> \(\tan x = \dfrac{\sin x}{\cos x}\) is undefined where \(\cos x = 0\), at \(x = \dfrac{\pi}{2}\), which is inside \([0, \pi]\). There’s a vertical asymptote there.`,
+    T`So \(f\) is not continuous on \([0, \pi]\), and Rolle’s Theorem does not apply. <b>Answer: B</b>`,
+    T`Check: \(f'(x) = \sec^2 x \ge 1\) is never 0, so there really is no such \(c\).`
+  ],
+  trap: T`Choices A and D trust the equal endpoints. A calculator graph of \(\tan x\) in the window \([0, \pi]\) makes the asymptote obvious: graph before you decide.`
+},
+{ id: 'u5B-mc2', set: 'B', code: 'MC 2', twin: 'u5A-mc2', match: 'Test MC #2', topic: 'Increasing and concave down from a graph of f′', short: 'Inc. + concave down from f′', calc: true,
+  type: 'mc', graph: GRAPH_5B2,
+  prompt: T`<p>The graph of \(f'\), the derivative of \(f\), is shown for \(-3 \le x \le 3\). On which of the following intervals is \(f\) both increasing <b>and</b> concave down?</p>`,
+  decode: T`Increasing \(f\): \(f'\) <b>above</b> the axis. Concave down \(f\): \(f'\) <b>going down</b>. Find the overlap.`,
+  choices: [T`\((-2, 3)\)`, T`\((-3, -1)\) and \((1, 3)\)`, T`\((-2, -1)\) and \((1, 3)\)`, T`\((-1, 1)\)`],
+  ans: 3, ansTex: T`\((-1, 1)\)`,
+  steps: [
+    T`<b>\(f\) increasing</b> where \(f' > 0\): to the right of \(x = -2\), except the single point \(x = 1\) where the graph touches the axis. So \((-2, 3)\).`,
+    T`<b>\(f\) concave down</b> where \(f'\) is decreasing: \(f'\) rises to a peak at \(x = -1\), falls to \(x = 1\), then rises again. So \((-1, 1)\).`,
+    T`Overlap: \((-1, 1)\). <b>Answer: D</b>`
+  ],
+  trap: T`Choice B is where \(f'\) is rising, so \(f\) is concave <b>up</b> there. Choice C is “increasing and concave up.” At \(x = 1\), \(f'\) touches zero without changing sign, so \(f\) keeps increasing.`
+},
+{ id: 'u5B-mc3', set: 'B', code: 'MC 3', twin: 'u5A-mc3', match: 'Test MC #3', topic: 'Matching the graph of h with the graph of h′', short: 'Which graph is h′?', calc: true,
+  type: 'mc', graph: GRAPH_5B3, graphChoices: true,
+  prompt: T`<p>The graph of the function \(h\) is shown. Which of the following could be the graph of \(h'\)?</p>`,
+  decode: T`Find the flat spots on \(h\) (that’s where \(h' = 0\)), then decide whether \(h\) is rising (\(h' > 0\)) or falling (\(h' < 0\)) between them.`,
+  choices: [
+    choiceGraph(x => 1.5 * x * (x - 2), Object.assign({ caption: 'Choice A' }, W3B)),
+    choiceGraph(x => -1.5 * x * (x - 3), Object.assign({ caption: 'Choice B' }, W3B)),
+    choiceGraph(x => -3 * x + 3, Object.assign({ caption: 'Choice C' }, W3B)),
+    choiceGraph(x => -1.5 * x * (x - 2), Object.assign({ caption: 'Choice D' }, W3B))
+  ],
+  ans: 3, ansTex: T`Choice D: a downward parabola crossing the axis at \(x = 0\) and \(x = 2\)`,
+  steps: [
+    T`\(h\) has a valley at \(x = 0\) and a peak at \(x = 2\), so \(h'(0) = 0\) and \(h'(2) = 0\).`,
+    T`\(h\) is falling for \(x < 0\), rising on \(0 < x < 2\), and falling for \(x > 2\). Sign chart for \(h'\): \(-\), \(+\), \(-\).`,
+    T`Only Choice D is negative, then positive, then negative, with zeros at 0 and 2. <b>Answer: D</b>`
+  ],
+  trap: T`Choice B crosses the axis where \(h\) is zero (\(x = 0\) and \(x = 3\)), not where \(h\) is flat. Choice A has every sign flipped, and Choice C is \(h''\).`
+},
+{ id: 'u5B-mc4', set: 'B', code: 'MC 4', twin: 'u5A-mc4', match: 'Test MC #4', topic: 'Where a polynomial is increasing', short: 'Where f is increasing', calc: false,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = x^4 - 4x^3 + 7\). For what values of \(x\) is \(f\) increasing?</p>`,
+  decode: T`Find \(f'\), factor completely, and test every interval. A squared factor is zero but doesn’t change the sign.`,
+  choices: [T`\(0 < x < 3\)`, T`\(x < 0\) or \(x > 3\)`, T`\(x > 0\)`, T`\(x > 3\)`],
+  ans: 3, ansTex: T`\(x > 3\)`,
+  steps: [
+    T`\(f'(x) = 4x^3 - 12x^2 = 4x^2(x - 3)\)`,
+    T`Zeros: \(x = 0\) and \(x = 3\).${vtable([['\\(x\\)', ['\\(x<0\\)', '\\(0<x<3\\)', '\\(x>3\\)']], ["\\(f'(x)\\)", ['\\(-\\)', '\\(-\\)', '\\(+\\)']]])}`,
+    T`\(4x^2 \ge 0\), so the sign of \(f'\) is the sign of \(x - 3\). \(f' > 0\) only for \(x > 3\). <b>Answer: D</b>`
+  ],
+  trap: T`Choice B alternates signs at every zero, but \(x^2\) doesn’t flip sign at 0. For \(x < 0\), \(f'(-1) = 4(1)(-4) = -16 < 0\): decreasing.`
+},
+{ id: 'u5B-mc5', set: 'B', code: 'MC 5', twin: 'u5A-mc5', match: 'Test MC #5', topic: 'Implicit curve: max, min, inflection, or neither', short: 'Implicit: max or min?', calc: false,
+  type: 'mc',
+  prompt: T`<p>The point \((-1, -2)\) lies on the curve \(x^2 - xy + y^2 = 3\). At this point, which of the following describes the curve?</p>`,
+  decode: T`Find \(\frac{dy}{dx}\) and check that it’s 0 at the point. Then differentiate again to get \(\frac{d^2y}{dx^2}\) at the point: positive means a minimum, negative means a maximum.`,
+  choices: [T`A relative maximum`, T`A point of inflection`, T`A relative minimum`, T`Neither a relative extremum nor a point of inflection`],
+  ans: 2, ansTex: T`\(\frac{dy}{dx} = 0\) and \(\frac{d^2y}{dx^2} = \frac{2}{3} > 0\): relative minimum`,
+  steps: [
+    T`Differentiate: \(2x - \big(y + x y'\big) + 2y y' = 0\), so \(y' = \dfrac{y - 2x}{2y - x}\).`,
+    T`At \((-1, -2)\): \(y' = \dfrac{-2 + 2}{-4 + 1} = 0\). Horizontal tangent.`,
+    T`Differentiate \(2x - y - x y' + 2y y' = 0\) again: \(2 - y' - y' - x y'' + 2(y')^2 + 2y y'' = 0\).`,
+    T`Plug in \(y' = 0\), \(x = -1\), \(y = -2\): \(2 + (-4 + 1)y'' = 0\), so \(y'' = \dfrac{2}{3}\).`,
+    T`\(\frac{dy}{dx} = 0\) and \(\frac{d^2y}{dx^2} > 0\): concave up at a flat point, a <b>relative minimum</b>. <b>Answer: C</b>`
+  ],
+  trap: T`The \(-xy\) term needs the Product Rule <b>with its minus sign</b>: \(-(y + xy')\). Dropping the sign flips the answer to a maximum.`
+},
+{ id: 'u5B-mc6', set: 'B', code: 'MC 6', twin: 'u5A-mc6', match: 'Test MC #6', topic: 'Absolute maximum on a closed interval', short: 'Absolute max (Candidates Test)', calc: false,
+  type: 'mc',
+  prompt: T`<p>Let \(f(x) = 2x^3 - 3x^2 - 12x + 1\). At what value of \(x\) does \(f\) attain its absolute maximum on the closed interval \(-3 \le x \le 3\)?</p>`,
+  decode: T`Candidates Test: critical points inside the interval and both endpoints. Evaluate \(f\) at each and pick the largest output.`,
+  choices: [T`\(x = -3\)`, T`\(x = -1\)`, T`\(x = 2\)`, T`\(x = 3\)`],
+  ans: 1, ansTex: T`\(x = -1\), where \(f(-1) = 8\)`,
+  steps: [
+    T`\(f'(x) = 6x^2 - 6x - 12 = 6(x - 2)(x + 1)\). Critical points: \(x = -1\) and \(x = 2\).`,
+    T`Candidates table:${vtable([['\\(x\\)', ['\\(-3\\)', '\\(-1\\)', '\\(2\\)', '\\(3\\)']], ['\\(f(x)\\)', ['\\(-44\\)', '\\(8\\)', '\\(-19\\)', '\\(-8\\)']]], 1)}`,
+    T`The largest value is \(8\), at \(x = -1\). <b>Answer: B</b>`
+  ],
+  trap: T`Here the interior critical point wins; on Test A an endpoint won. You can’t know which without the table, so always check every candidate. Choice D just assumes the right endpoint is biggest.`
+},
+{ id: 'u5B-7a', set: 'B', code: 'FRQ 7a', twin: 'u5A-7a', match: 'Test FRQ 7', topic: 'Relative extrema of f from a rational f′, with justification', short: 'Extrema of f (justify)', calc: false,
+  type: 'mc',
+  prompt: T`${STEM_5B7}<p>Find all values of \(x\) at which \(f\) has a relative maximum or a relative minimum. Which answer has the correct conclusion <b>and</b> a justification that earns full credit?</p>`,
+  decode: T`Set \(f'(x) = 0\) (the denominator is never 0). Then use the First Derivative Test: how does the sign of \(f'\) change?`,
+  choices: [
+    T`\(f\) has a relative maximum at \(x = 2\) because \(f'\) changes from positive to negative there.`,
+    T`\(f\) has a relative minimum at \(x = 2\) because \(f'(2) = 0\).`,
+    T`\(f\) has a relative minimum at \(x = -1\) because \(f'\) has its minimum value there.`,
+    T`\(f\) has a relative minimum at \(x = 2\) because \(f'\) changes from negative to positive there.`
+  ],
+  ans: 3, ansTex: T`Relative minimum at \(x = 2\); \(f'\) changes from negative to positive`,
+  steps: [
+    T`\(f'(x) = 0\) when \(x - 2 = 0\), so \(x = 2\). (\(x^2 + 5 > 0\) always.)`,
+    T`Sign of \(f'\) = sign of \(x - 2\): negative for \(x < 2\), positive for \(x > 2\).`,
+    T`<b>Write it like this:</b> “\(f\) has a relative minimum at \(x = 2\) because \(f'(x)\) changes from negative to positive at \(x = 2\).” No relative maximum. <b>Answer: D</b>`
+  ],
+  trap: T`Choice B is right about \(x = 2\) but the reason is incomplete: on the FRQ it loses the justification point. Say what \(f'\) does on <b>both sides</b>.`
+},
+{ id: 'u5B-7b', set: 'B', code: 'FRQ 7b', twin: 'u5A-7b', match: 'Test FRQ 7', topic: 'Minimum value of the slope f′', short: 'Minimum value of f′', calc: false,
+  type: 'num', answer: -1 / 2, label: T`Minimum value of \(f'(x)\):`,
+  help: 'Enter the y-value (the slope itself), not the x-value. A fraction like -1/2 is fine.',
+  prompt: T`${STEM_5B7}<p>Find the minimum value of \(f'(x)\), the slope of \(f\).</p>`,
+  decode: T`Optimize \(f'\): take its derivative \(f''\) (Quotient Rule), set it equal to 0, and evaluate \(f'\) at those \(x\)-values. Report the smallest \(f'\) value.`,
+  ansTex: T`\(f'(-1) = -\dfrac{1}{2}\)`,
+  steps: [
+    T`\(f''(x) = \dfrac{(1)(x^2 + 5) - (x - 2)(2x)}{(x^2 + 5)^2} = \dfrac{-x^2 + 4x + 5}{(x^2 + 5)^2} = \dfrac{-(x - 5)(x + 1)}{(x^2 + 5)^2}\)`,
+    T`\(f''(x) = 0\) at \(x = -1\) and \(x = 5\).`,
+    T`\(f''\) is negative for \(x < -1\), positive on \(-1 < x < 5\), negative for \(x > 5\). So \(f'\) has its minimum at \(x = -1\).`,
+    T`\(f'(-1) = \dfrac{-1 - 2}{1 + 5} = -\dfrac{3}{6} = -\dfrac{1}{2}\). (As \(x \to \pm\infty\), \(f' \to 0\), and \(f'(5) = \frac{1}{10}\), so nothing is lower.)`,
+    T`<b>Minimum value of \(f'\): \(-\frac{1}{2}\)</b> (at \(x = -1\)).`
+  ],
+  trap: T`Expanding \(-(x - 2)(2x)\) is where sign errors happen: it’s \(-2x^2 + 4x\). And report \(f'(-1)\), not \(-1\).`
+},
+{ id: 'u5B-7c', set: 'B', code: 'FRQ 7c', twin: 'u5A-7c', match: 'Test FRQ 7', topic: 'Where f is concave up, for x > 0', short: 'Concave up for x > 0', calc: false,
+  type: 'mc',
+  prompt: T`${STEM_5B7}<p>On what interval(s) with \(x > 0\) is the graph of \(f\) concave up?</p>`,
+  decode: T`Concave up means \(f''(x) > 0\). Use the sign chart of \(f''\) from part (b), keeping only \(x > 0\).`,
+  choices: [T`\(x > 2\)`, T`\(x > 5\)`, T`\(0 < x < 5\)`, T`\(x > 0\)`],
+  ans: 2, ansTex: T`\(0 < x < 5\), because \(f''(x) > 0\) there`,
+  steps: [
+    T`\(f''(x) = \dfrac{-(x - 5)(x + 1)}{(x^2 + 5)^2}\). For \(x > 0\), \(x + 1 > 0\), so the sign is the sign of \(-(x - 5)\).`,
+    T`\(f'' > 0\) on \(0 < x < 5\); \(f'' < 0\) for \(x > 5\).`,
+    T`<b>Write it like this:</b> “The graph of \(f\) is concave up on \(0 < x < 5\) because \(f''(x) > 0\) there.” <b>Answer: C</b>`
+  ],
+  trap: T`Choice A is where \(f' > 0\) (increasing). Choice B is concave <b>down</b>. Concavity comes from \(f''\).`
+},
+{ id: 'u5B-8', set: 'B', code: 'FRQ 8', twin: 'u5A-8', match: 'Test FRQ 8', topic: 'Sketching g from a table of g, g′ and g″', short: 'Graph from a sign table', calc: false,
+  type: 'mc', graphChoices: true,
+  prompt: T`<p>The function \(g\) is twice differentiable for all real numbers. The table shows values of \(g\) and the signs of \(g'\) and \(g''\).</p>${TABLE_5B8}<p><b>Sketch it on paper first</b>, then choose the graph that could be the graph of \(g\).</p>`,
+  decode: T`Plot the given points. Where \(g' = 0\), draw a flat tangent; the signs on either side tell you valley or peak. Where \(g''\) changes sign, the bend switches.`,
+  choices: [
+    choiceGraph(x => -3 * (x + 1) * (x - 3) / 8, Object.assign({ caption: 'Choice A' }, W8B)),
+    choiceGraph(x => (x + 1) ** 2 / 2, Object.assign({ caption: 'Choice B' }, W8B)),
+    choiceGraph(x => (-(x ** 3) + 3 * x * x + 9 * x + 5) / 8, Object.assign({ caption: 'Choice C' }, W8B)),
+    choiceGraph(x => 2 + 1.125 * (x - 1) - (x - 1) ** 3 / 32, Object.assign({ caption: 'Choice D' }, W8B))
+  ],
+  ans: 2, ansTex: T`Choice C: valley at \((-1, 0)\), inflection at \((1, 2)\), peak at \((3, 4)\)`,
+  steps: [
+    T`Plot \((-1, 0)\), \((1, 2)\) and \((3, 4)\).`,
+    T`\(g'\) goes \(-\) to \(+\) at \(x = -1\): a flat <b>valley</b>. \(g'\) goes \(+\) to \(-\) at \(x = 3\): a flat <b>peak</b>.`,
+    T`\(g'' > 0\) for \(x < 1\) (cup) and \(g'' < 0\) for \(x > 1\) (cap): inflection at \((1, 2)\).`,
+    T`Only Choice C has all of these. <b>Answer: C</b>`
+  ],
+  trap: T`Choice D passes through all three points and bends the right way, but isn’t flat at \(x = -1\) or \(x = 3\). Choice A is \(g'\). Choice B is concave up everywhere and never turns back down.`
+},
+{ id: 'u5B-9a', set: 'B', code: 'FRQ 9a', twin: 'u5A-9a', match: 'Test FRQ 9', topic: 'Where f is increasing, from a graph of f′', short: 'Increasing from f′', calc: true,
+  type: 'mc', graph: GRAPH_5B9,
+  prompt: T`${STEM_5B9}<p>On what interval(s) is \(f\) increasing?</p>`,
+  decode: T`\(f\) is increasing where the graph of \(f'\) is <b>above</b> the \(x\)-axis.`,
+  choices: [T`\(-3 \le x \le 0\)`, T`\(-3 \le x \le 3\)`, T`\(3 \le x \le 6\)`, T`\(0 \le x \le 6\)`],
+  ans: 3, ansTex: T`\(0 \le x \le 6\), because \(f'(x) > 0\) on \(0 < x < 6\)`,
+  steps: [
+    T`\(f'(x) < 0\) on \(-3 \le x < 0\) (the segment is below the axis).`,
+    T`\(f'(x) > 0\) on \(0 < x < 6\) (the semicircle is above the axis).`,
+    T`<b>Write it like this:</b> “\(f\) is increasing on \(0 \le x \le 6\) because \(f'(x) > 0\) for \(0 < x < 6\).” <b>Answer: D</b>`
+  ],
+  trap: T`Choice B is where the graph of \(f'\) is rising, which is about concavity. Choice C is where the semicircle comes down, but \(f'\) is still positive there, so \(f\) is still increasing.`
+},
+{ id: 'u5B-9b', set: 'B', code: 'FRQ 9b', twin: 'u5A-9b', match: 'Test FRQ 9', topic: 'Relative minimum from a graph of f′, with justification', short: 'Relative min (justify)', calc: true,
+  type: 'mc', graph: GRAPH_5B9,
+  prompt: T`${STEM_5B9}<p>Find the \(x\)-value(s), if any, at which \(f\) has a relative minimum. Which answer is correct and fully justified?</p>`,
+  decode: T`Look for where the graph of \(f'\) crosses the axis going from <b>below to above</b>.`,
+  choices: [
+    T`\(x = 0\), because \(f'\) changes from negative to positive at \(x = 0\)`,
+    T`\(x = 6\), because \(f'(6) = 0\)`,
+    T`\(x = -3\), because \(f'\) has its minimum there`,
+    T`\(x = 0\) and \(x = 6\), because \(f'(x) = 0\) at both`
+  ],
+  ans: 0, ansTex: T`\(x = 0\): \(f'\) changes from negative to positive`,
+  steps: [
+    T`\(f'(x) = 0\) at \(x = 0\) and \(x = 6\).`,
+    T`At \(x = 0\), \(f'\) changes from negative (segment) to positive (semicircle): relative minimum.`,
+    T`\(x = 6\) is an endpoint where \(f\) has been increasing, so \(f(6)\) is the highest value nearby, not a minimum.`,
+    T`<b>Write it like this:</b> “\(f\) has a relative minimum at \(x = 0\) because \(f'(x)\) changes from negative to positive at \(x = 0\).” <b>Answer: A</b>`
+  ],
+  trap: T`Choices B and D treat every zero of \(f'\) as a minimum. A zero of \(f'\) is only a candidate; the sign change decides.`
+},
+{ id: 'u5B-9c', set: 'B', code: 'FRQ 9c', twin: 'u5A-9c', match: 'Test FRQ 9', topic: 'Where f is concave down, with justification', short: 'Concave down (justify)', calc: true,
+  type: 'mc', graph: GRAPH_5B9,
+  prompt: T`${STEM_5B9}<p>On what interval(s) is the graph of \(f\) concave down? Which answer is correct and fully justified?</p>`,
+  decode: T`Concave down means \(f'\) is <b>decreasing</b>: find where the graph of \(f'\) goes downhill from left to right.`,
+  choices: [
+    T`\(-3 < x < 0\), because \(f'(x) < 0\) there`,
+    T`\(3 < x < 6\), because \(f'(x) > 0\) there`,
+    T`\(3 < x < 6\), because \(f'\) is decreasing there`,
+    T`\(-3 < x < 3\), because \(f'\) is increasing there`
+  ],
+  ans: 2, ansTex: T`\(3 < x < 6\), because \(f'\) is decreasing there`,
+  steps: [
+    T`The segment rises from \((-3, -3)\) to \((0, 0)\), and the semicircle keeps rising to its top at \((3, 3)\): \(f'\) is increasing on \(-3 < x < 3\).`,
+    T`From \((3, 3)\) down to \((6, 0)\), \(f'\) is decreasing.`,
+    T`<b>Write it like this:</b> “The graph of \(f\) is concave down on \(3 < x < 6\) because \(f'\) is decreasing there.” <b>Answer: C</b>`
+  ],
+  trap: T`Choice B has the right interval but the reason describes increasing/decreasing of \(f\), not concavity. Choice A confuses “below the axis” with “going down.”`
+},
+{ id: 'u5B-9d', set: 'B', code: 'FRQ 9d', twin: 'u5A-9d', match: 'Test FRQ 9', topic: 'Points of inflection from a graph of f′', short: 'Inflection points from f′', calc: true,
+  type: 'set', answer: [3], graph: GRAPH_5B9, label: T`\(x =\)`,
+  help: 'Enter every x-value, separated by commas. If there is more than one, list them all.',
+  prompt: T`${STEM_5B9}<p>Find the \(x\)-coordinate of each point of inflection of the graph of \(f\). Justify your answer.</p>`,
+  decode: T`Inflection points of \(f\) are where \(f'\) switches between increasing and decreasing: a peak or valley on the graph of \(f'\).`,
+  ansTex: T`\(x = 3\) only`,
+  steps: [
+    T`\(f'\) increases on \(-3 < x < 3\) and decreases on \(3 < x < 6\).`,
+    T`At \(x = 3\) (the top of the semicircle), \(f'\) changes from increasing to decreasing, so \(f\) changes from concave up to concave down.`,
+    T`At \(x = 0\), \(f'\) is increasing on both sides, so there is no change in concavity.`,
+    T`<b>Write it like this:</b> “The graph of \(f\) has a point of inflection at \(x = 3\) because \(f'\) changes from increasing to decreasing there.”`
+  ],
+  trap: T`\(x = 0\) is where \(f'\) crosses the axis, which makes it the relative minimum of \(f\) (part b), not an inflection point.`
+},
+{ id: 'u5B-9e', set: 'B', code: 'FRQ 9e', twin: 'u5A-9e', match: 'Test FRQ 9', topic: 'Tangent line to f using the graph of f′', short: 'Tangent line from f′', calc: true,
+  type: 'line', lineF: x => 3 - 2 * (x + 2), label: T`Tangent line: \(y =\)`,
+  graph: GRAPH_5B9,
+  help: 'Any correct form works, e.g. y - 3 = -2(x + 2). No need to simplify.',
+  prompt: T`${STEM_5B9}<p>Write an equation for the line tangent to the graph of \(f\) at \(x = -2\).</p>`,
+  decode: T`Point from \(f\): \((-2, 3)\) is given. Slope: \(f'(-2)\), read from the graph of \(f'\).`,
+  ansTex: T`\(y - 3 = -2(x + 2)\)`,
+  steps: [
+    T`<b>Point:</b> \(f(-2) = 3\).`,
+    T`<b>Slope:</b> the segment is the line \(f'(x) = x\), so \(f'(-2) = -2\).`,
+    T`\(y - 3 = -2(x + 2)\)`
+  ],
+  trap: T`Don’t use the given point \((0, 1)\) here; it’s at the wrong \(x\). The point and the slope must both come from \(x = -2\).`
+},
+/* ---- Extra practice: Unit 5 skills not on the study sheet ---- */
+{ id: 'u5B-x1', set: 'B', code: 'Extra 1', twin: 'u5A-x1', match: 'Beyond the study sheet', topic: 'Mean Value Theorem: find c', short: 'MVT: find c', calc: true,
+  type: 'num', answer: Math.acos(Math.sin(2) / 2), tol: 0.0015, label: T`\(c =\)`,
+  help: 'Give 3 decimal places (radian mode), or an exact expression.',
+  prompt: T`<p>Let \(f(x) = \sin x\). Find the value of \(c\) in the interval \(0 < c < 2\) that satisfies the conclusion of the Mean Value Theorem for \(f\) on \([0, 2]\).</p>`,
+  decode: T`Set \(f'(c)\) equal to the average rate of change \(\dfrac{f(2) - f(0)}{2 - 0}\), then solve for \(c\) with your calculator (radian mode).`,
+  ansTex: T`\(c = \cos^{-1}\!\left(\dfrac{\sin 2}{2}\right) \approx 1.099\)`,
+  steps: [
+    T`\(\sin x\) is continuous and differentiable everywhere, so the MVT applies.`,
+    T`Average rate of change: \(\dfrac{\sin 2 - \sin 0}{2} = \dfrac{\sin 2}{2} \approx 0.4546\)`,
+    T`\(f'(c) = \cos c = 0.4546\), so \(c = \cos^{-1}(0.4546) \approx 1.099\), which is in \((0, 2)\). ✓`
+  ],
+  trap: T`Degree mode gives nonsense here. And \(0.455\) is the slope, not \(c\).`
+},
+{ id: 'u5B-x2', set: 'B', code: 'Extra 2', twin: 'u5A-x2', match: 'Beyond the study sheet', topic: 'Rolle’s / Mean Value Theorem from a table, with justification', short: 'MVT from a table', calc: false,
+  type: 'mc',
+  prompt: T`<p>The function \(k\) is differentiable for all real numbers. Selected values of \(k\) are shown.</p>${vtable([['\\(x\\)', [0, 2, 5, 7]], ['\\(k(x)\\)', [4, -1, -1, 6]]])}<p>Must there be a value \(c\), with \(2 < c < 5\), for which \(k'(c) = 0\)? Which answer is correct and fully justified?</p>`,
+  decode: T`\(k'(c) = 0\) is a statement about the <b>derivative</b>, so think Rolle’s Theorem / Mean Value Theorem, not the Intermediate Value Theorem. What is the average rate of change on \([2, 5]\)?`,
+  choices: [
+    T`No, because \(k\) is negative on the whole interval.`,
+    T`Yes, by the Intermediate Value Theorem, because \(k\) changes sign between \(x = 0\) and \(x = 2\).`,
+    T`Yes. \(k\) is differentiable, so it is continuous on \([2, 5]\) and differentiable on \((2, 5)\). Since \(k(2) = k(5)\), Rolle’s Theorem (or the MVT) guarantees such a \(c\).`,
+    T`No. The table doesn’t give any values of \(k'\), so nothing can be concluded.`
+  ],
+  ans: 2, ansTex: T`Yes, by Rolle’s Theorem: \(k(2) = k(5) = -1\)`,
+  steps: [
+    T`\(k(2) = -1\) and \(k(5) = -1\), so \(\dfrac{k(5) - k(2)}{5 - 2} = 0\).`,
+    T`\(k\) is differentiable, so it is continuous on \([2, 5]\) and differentiable on \((2, 5)\).`,
+    T`<b>Write it like this:</b> “Because \(k\) is differentiable, it is continuous on \([2, 5]\) and differentiable on \((2, 5)\). Since \(k(2) = k(5)\), by Rolle’s Theorem there is a \(c\) in \((2, 5)\) with \(k'(c) = 0\).” <b>Answer: C</b>`
+  ],
+  trap: T`Choice B is about where \(k = 0\) (a value of the function) and on a different interval. The IVT finds values of \(k\); Rolle’s and the MVT find values of \(k'\).`
+},
+{ id: 'u5B-x3', set: 'B', code: 'Extra 3', twin: 'u5A-x3', match: 'Beyond the study sheet', topic: 'Points of inflection from a graph of f″', short: 'Inflection from f″', calc: false,
+  type: 'set', answer: [-3, 1], graph: GRAPH_5BX3, label: T`\(x =\)`,
+  help: 'Enter every x-value, separated by commas.',
+  prompt: T`<p>The graph of \(f''\), the <b>second</b> derivative of a function \(f\), is shown for \(-4 \le x \le 4\). Find the \(x\)-coordinate of each point of inflection of the graph of \(f\).</p>`,
+  decode: T`On a graph of \(f''\), inflection points of \(f\) are where \(f''\) <b>crosses</b> the \(x\)-axis (changes sign). Touching the axis without crossing doesn’t count.`,
+  ansTex: T`\(x = -3\) and \(x = 1\)`,
+  steps: [
+    T`From \((-4, 1)\) to \((-2, -1)\), \(f''\) crosses zero at \(x = -3\): \(+\) to \(-\).`,
+    T`From \((0, -1)\) to \((2, 1)\), \(f''\) crosses zero at \(x = 1\): \(-\) to \(+\).`,
+    T`At \(x = 3\), \(f''\) touches 0 but is positive on both sides: no change in concavity.`,
+    T`<b>Write it like this:</b> “The graph of \(f\) has points of inflection at \(x = -3\) and \(x = 1\) because \(f''\) changes sign there.”`
+  ],
+  trap: T`\(x = 3\) is the touch-and-go trap. And the flat stretch \(-2 < x < 0\), where \(f''\) is constant, isn’t an inflection: \(f''\) stays negative.`
+},
+{ id: 'u5B-x4', set: 'B', code: 'Extra 4', twin: 'u5A-x4', match: 'Beyond the study sheet', topic: 'Absolute maximum value of an exponential function', short: 'Absolute max value', calc: true,
+  type: 'num', answer: 2 / Math.E, tol: 0.0015, label: 'Absolute maximum value:',
+  help: 'Give 3 decimal places, or an exact expression like 2/e.',
+  prompt: T`<p>Let \(g(x) = x e^{-x/2}\). Find the absolute maximum <b>value</b> of \(g\) on the closed interval \(0 \le x \le 5\).</p>`,
+  decode: T`Candidates Test: find critical points with the Product Rule, add the endpoints, evaluate \(g\) at each, and report the biggest <b>value</b>.`,
+  ansTex: T`\(g(2) = \dfrac{2}{e} \approx 0.736\)`,
+  steps: [
+    T`Product Rule: \(g'(x) = e^{-x/2} + x\cdot\left(-\tfrac{1}{2}\right)e^{-x/2} = e^{-x/2}\left(1 - \tfrac{x}{2}\right)\).`,
+    T`\(e^{-x/2} > 0\) always, so \(g'(x) = 0\) only at \(x = 2\).`,
+    T`Candidates:${vtable([['\\(x\\)', ['\\(0\\)', '\\(2\\)', '\\(5\\)']], ['\\(g(x)\\)', ['\\(0\\)', '\\(2e^{-1} \\approx 0.736\\)', '\\(5e^{-2.5} \\approx 0.410\\)']]], 1)}`,
+    T`Largest: \(\dfrac{2}{e} \approx 0.736\).`
+  ],
+  trap: T`Forgetting the Chain Rule factor \(-\frac{1}{2}\) gives \(g'(x) = e^{-x/2}(1 - x)\) and the wrong critical point \(x = 1\).`
+},
+{ id: 'u5B-x5', set: 'B', code: 'Extra 5', twin: 'u5A-x5', match: 'Beyond the study sheet', topic: 'Second Derivative Test (when it fails)', short: '2nd Derivative Test', calc: false,
+  type: 'mc',
+  prompt: T`<p>A function \(f\) is twice differentiable, with \(f'(-1) = 0\) and \(f''(-1) = 0\). Which of the following must be true?</p>`,
+  decode: T`The Second Derivative Test needs \(f''(c) > 0\) or \(f''(c) < 0\). When \(f''(c) = 0\), the test is <b>inconclusive</b>. Try examples: \(x^4\), \(-x^4\), and \(x^3\) all have \(f'(0) = f''(0) = 0\).`,
+  choices: [T`\(f\) has a relative minimum at \(x = -1\).`, T`\(f\) has a relative maximum at \(x = -1\).`, T`The graph of \(f\) has a point of inflection at \(x = -1\).`, T`None of these must be true; there is not enough information.`],
+  ans: 3, ansTex: T`Not enough information: the Second Derivative Test is inconclusive`,
+  steps: [
+    T`\(f''(-1) = 0\), so the Second Derivative Test gives no conclusion.`,
+    T`Examples (shifted to \(x = -1\)): \((x+1)^4\) has a minimum, \(-(x+1)^4\) has a maximum, and \((x+1)^3\) has an inflection point. All three have \(f'(-1) = f''(-1) = 0\).`,
+    T`So none of A, B, C <b>must</b> be true. Use the First Derivative Test (sign of \(f'\)) instead. <b>Answer: D</b>`
+  ],
+  trap: T`Choice C is the big trap: \(f'' = 0\) does <b>not</b> make an inflection point. The concavity has to change sign.`
+}
+];
+
+/* ============================================================
    Math input reader (accepts unsimplified answers)
    ============================================================ */
 const NAMES = ['sqrt', 'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'ln', 'log', 'abs', 'pi', 'e', 'x', 'y', 't'];
@@ -2110,15 +2788,18 @@ function graphSVG(g) {
 Q.forEach(q => { q.id = String(q.day); q.unit = 'u2'; q.set = 'D'; });
 U3.forEach(q => { q.unit = 'u3'; });
 U4.forEach(q => { q.unit = 'u4'; });
-const UNAME = { u2: 'Unit 2', u3: 'Unit 3', u4: 'Unit 4' };
+U5.forEach(q => { q.unit = 'u5'; });
+const UNAME = { u2: 'Unit 2', u3: 'Unit 3', u4: 'Unit 4', u5: 'Unit 5' };
 const BYID = {};
-[...Q, ...U3, ...U4].forEach(q => { BYID[q.id] = q; });
+[...Q, ...U3, ...U4, ...U5].forEach(q => { BYID[q.id] = q; });
 const SEQ = {
   u2: Q.map(q => q.id),
   u3A: U3.filter(q => q.set === 'A').map(q => q.id),
   u3B: U3.filter(q => q.set === 'B').map(q => q.id),
   u4A: U4.filter(q => q.set === 'A').map(q => q.id),
-  u4B: U4.filter(q => q.set === 'B').map(q => q.id)
+  u4B: U4.filter(q => q.set === 'B').map(q => q.id),
+  u5A: U5.filter(q => q.set === 'A').map(q => q.id),
+  u5B: U5.filter(q => q.set === 'B').map(q => q.id)
 };
 const seqOf = q => q.unit === 'u2' ? 'u2' : q.unit + q.set;
 const titleOf = q => q.unit === 'u2' ? 'Day ' + q.day : 'Test ' + q.set + ' · ' + q.code;
@@ -2149,8 +2830,8 @@ function nextDay() {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function curTab() {
-  if (!store.seenU4) { store.seenU4 = 1; store.tab = 'u4'; save(); } // open on the newest unit once
-  return store.tab || 'u4';
+  if (!store.seenU5) { store.seenU5 = 1; store.seenU4 = 1; store.tab = 'u5'; save(); } // open on the newest unit once
+  return store.tab || 'u5';
 }
 
 window.typesetApp = function () {
@@ -2206,13 +2887,13 @@ function renderHome() {
   const tab = curTab();
   let h = `<header class="mast">${LOGO}<h1 class="wordmark">The Daily Derivative<small>AP Calculus AB practice, written the way the tests ask it.</small></h1></header>`;
   const missedCount = Object.keys(store.a).filter(id => BYID[id] && everMissed(id)).length;
-  const tabs = [['u4', 'Unit 4 Test Sprint'], ['u3', 'Unit 3 Test Sprint'], ['u2', 'Unit 2 Daily'], ['review', 'Final Review' + (missedCount ? ` (${missedCount})` : '')]];
+  const tabs = [['u5', 'Unit 5 Test Sprint'], ['u4', 'Unit 4 Test Sprint'], ['u3', 'Unit 3 Test Sprint'], ['u2', 'Unit 2 Daily'], ['review', 'Final Review' + (missedCount ? ` (${missedCount})` : '')]];
   h += '<nav class="tabs" aria-label="Units">';
   tabs.forEach(([k, lab]) => { h += `<button class="tab" data-tab="${k}" aria-current="${tab === k ? 'page' : 'false'}">${lab}</button>`; });
   h += '</nav>';
 
   if (tab === 'u2') h += homeU2();
-  else if (tab === 'u3' || tab === 'u4') h += homeTest(tab);
+  else if (tab === 'u3' || tab === 'u4' || tab === 'u5') h += homeTest(tab);
   else h += homeReview();
 
   app.innerHTML = h;
@@ -2268,6 +2949,10 @@ const TEST_CFG = {
     <p>For every question you miss, the button under the solution takes you to its <b>twin</b> in Test B: the same skill with different numbers and wording.</p>
     <p>Know every derivative rule cold, and have your calculator in <b>radian mode</b> for MC 1–3 and FRQ 9. Practice its derivative function (nDeriv) on MC 3 and FRQ 9c. The <b>Extra</b> questions at the end cover motion skills that showed up on the quiz but not in the homework: speeding up/slowing down from a position function, average acceleration, and speed at a given acceleration. Extras 4–8 are <b>related rates</b>: every solution follows the same five steps (know/want, equation, differentiate with respect to t, plug in, answer with units and sign). For the chart questions (FRQ 8a–c), pick an answer for every row.</p>` }
 };
+TEST_CFG.u5 = { intro: 'in the same order as the Unit 5 Test: multiple choice 1–6 (calculator on 1–3), free response 7–9 (calculator only on 9), then 5 extra questions on Unit 5 skills that weren’t on the study sheet but often show up: the Mean Value Theorem, inflection points from a graph of f″, absolute extrema, and the Second Derivative Test.',
+  plan: `<p>Take Test A first, in order, like the real test. After each question you’ll see the full solution, the trap that catches most students, and for free response, the exact sentence to write for full credit.</p>
+  <p>For every question you miss, the button under the solution takes you to its <b>twin</b> in Test B: the same skill with different numbers and wording.</p>
+  <p>Know every derivative rule cold, especially the Quotient Rule for FRQ 7. On justifications, never write “it”: name the function (“because \\(f'(x)\\) changes from negative to positive”). On every graph question, check first <b>which</b> function is drawn: \\(f\\), \\(f'\\), or \\(f''\\). For FRQ 8, sketch the graph on paper before picking one, because the real test has you draw it. Calculator in <b>radian mode</b> for MC 1–3, FRQ 9 and the calculator Extras.</p>` };
 function testNext(u) {
   const A = SEQ[u + 'A'].map(id => BYID[id]), B = SEQ[u + 'B'].map(id => BYID[id]);
   const aNew = A.find(q => statusOf(q.id) === 'new');
@@ -2314,7 +2999,7 @@ function homeTest(u) {
 }
 
 function homeReview() {
-  const all = [...Q, ...U3, ...U4];
+  const all = [...Q, ...U3, ...U4, ...U5];
   const missedIds = all.filter(q => everMissed(q.id));
   const still = missedIds.filter(q => statusOf(q.id) === 'no');
   const fixed = missedIds.filter(q => statusOf(q.id) === 'ok');
@@ -2325,13 +3010,13 @@ function homeReview() {
   h += `<div class="meter-label" style="margin-top:12px">${still.length} still missed · ${fixed.length} fixed on a retry</div></section>`;
   h += saveSectionHTML();
   if (!missedIds.length) {
-    h += '<p class="empty" style="margin-top:20px">Nothing here yet. Questions you miss in Units 2, 3 or 4 will collect here automatically, even after you fix them.</p>';
+    h += '<p class="empty" style="margin-top:20px">Nothing here yet. Questions you miss in Units 2 through 5 will collect here automatically, even after you fix them.</p>';
     return h;
   }
   const group = (title, list, note) => {
     if (!list.length) return '';
     let g = `<h2 class="sec-h">${title} <span class="sec-note">${note}</span></h2>`;
-    ['u4', 'u3', 'u2'].forEach(u => {
+    ['u5', 'u4', 'u3', 'u2'].forEach(u => {
       const sub = list.filter(q => q.unit === u);
       if (sub.length) g += `<h3 class="sub-h">${UNAME[u]}</h3><div class="grid">${sub.map(q => tileHTML(q, { long: true, seq: 'review' })).join('')}</div>`;
     });
@@ -2343,7 +3028,7 @@ function homeReview() {
 }
 
 function reviewList() {
-  const all = [...U4, ...U3, ...Q].filter(q => everMissed(q.id));
+  const all = [...U5, ...U4, ...U3, ...Q].filter(q => everMissed(q.id));
   return [...all.filter(q => statusOf(q.id) === 'no'), ...all.filter(q => statusOf(q.id) === 'ok')].map(q => q.id);
 }
 
@@ -2571,7 +3256,7 @@ function renderQ() {
   if (locked) { try { graded = grade(q, rec.resp); } catch (e) { graded = { correct: rec.correct }; } }
 
   if (q.type === 'mc') {
-    h += '<div class="choices" role="group" aria-label="Answer choices">';
+    h += `<div class="choices${q.graphChoices ? ' gchoices' : ''}" role="group" aria-label="Answer choices">`;
     q.choices.forEach((c, i) => {
       let cls = '';
       if (locked) { if (i === q.ans) cls = 'right'; else if (i === shown) cls = 'wrong'; }
