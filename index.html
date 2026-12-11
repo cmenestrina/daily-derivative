@@ -3381,6 +3381,16 @@ function renderQ() {
   typesetApp();
 }
 
+// Deep link from Google Classroom: ?unit=u5 (or #u5) opens that unit's tab
+(function () {
+  try {
+    const m = (location.search + location.hash).match(/(?:[?&]unit=|#)(u[2-5]|review)\b/i);
+    if (m) {
+      store.seenU5 = 1; store.seenU4 = 1; store.tab = m[1].toLowerCase(); save();
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) {}
+})();
 renderHome();
 </script>
 </body>
